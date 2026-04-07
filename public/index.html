@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Passive Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080b0f;
+    --surface: #0e1318;
+    --border: #1a2030;
+    --border-bright: #2a3548;
+    --text: #e8edf5;
+    --muted: #4a5568;
+    --dim: #2d3748;
+    --green: #00e5a0;
+    --green-dim: rgba(0,229,160,0.08);
+    --green-glow: rgba(0,229,160,0.15);
+    --amber: #f6ad55;
+    --amber-dim: rgba(246,173,85,0.08);
+    --blue: #63b3ed;
+    --blue-dim: rgba(99,179,237,0.08);
+    --red: #fc8181;
+    --shopify: #00e5a0;
+    --amazon: #f6ad55;
+    --clickbank: #63b3ed;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .logo span { color: var(--green); }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .pulse {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .sum-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .sum-card.shopify::before   { background: var(--shopify); }
+  .sum-card.amazon::before    { background: var(--amazon); }
+  .sum-card.clickbank::before { background: var(--clickbank); }
+  .sum-card:hover { border-color: var(--border-bright); }
+
+  .sum-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .sum-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .sum-card.shopify .sum-value   { color: var(--shopify); }
+  .sum-card.amazon .sum-value    { color: var(--amazon); }
+  .sum-card.clickbank .sum-value { color: var(--clickbank); }
+
+  .sum-sub { font-size: 0.7rem; color: var(--muted); }
+
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.12s; }
+  .card:nth-child(3) { animation-delay: 0.19s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .platform-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .shopify .platform-name   { color: var(--shopify); }
+  .amazon .platform-name    { color: var(--amazon); }
+  .clickbank .platform-name { color: var(--clickbank); }
+
+  .badge {
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .shopify .badge   { background: var(--green-dim); color: var(--shopify); border: 1px solid rgba(0,229,160,0.2); }
+  .amazon .badge    { background: var(--amber-dim); color: var(--amber);   border: 1px solid rgba(246,173,85,0.2); }
+  .clickbank .badge { background: var(--blue-dim);  color: var(--blue);    border: 1px solid rgba(99,179,237,0.2); }
+
+  .metric-row { display: flex; flex-direction: column; gap: 12px; }
+
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .metric:last-child { border-bottom: none; }
+
+  .metric-key {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .shopify .metric-val   { color: var(--shopify); }
+  .amazon .metric-val    { color: var(--amber); }
+  .clickbank .metric-val { color: var(--blue); }
+
+  .metric-val.error { color: var(--red); font-size: 0.75rem; font-family: 'DM Mono', monospace; font-weight: 400; }
+
+  .shimmer {
+    display: inline-block;
+    width: 80px; height: 18px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--dim) 25%, var(--border-bright) 50%, var(--dim) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .last-refresh { font-size: 0.68rem; color: var(--muted); }
+
+  .refresh-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--green);
+    background: var(--green-dim);
+    border: 1px solid rgba(0,229,160,0.25);
+    border-radius: 6px;
+    padding: 7px 16px;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .refresh-btn:hover    { background: var(--green-glow); border-color: rgba(0,229,160,0.5); }
+  .refresh-btn:disabled { opacity: 0.4; cursor: default; }
+
+  @media (max-width: 700px) {
+    .summary, .platforms { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">passive<span>.</span>dash</div>
+    <div class="status-bar">
+      <div class="pulse"></div>
+      <span id="clock">--:--:--</span>
+    </div>
+  </header>
+
+  <div class="summary">
+    <div class="sum-card shopify">
+      <div class="sum-label">Shopify Revenue</div>
+      <div class="sum-value" id="s-total">—</div>
+      <div class="sum-sub" id="s-orders">— orders today</div>
+    </div>
+    <div class="sum-card amazon">
+      <div class="sum-label">Amazon Revenue</div>
+      <div class="sum-value" id="a-total">—</div>
+      <div class="sum-sub" id="a-orders">— orders today</div>
+    </div>
+    <div class="sum-card clickbank">
+      <div class="sum-label">ClickBank Revenue</div>
+      <div class="sum-value" id="c-total">—</div>
+      <div class="sum-sub" id="c-sales">— sales today</div>
+    </div>
+  </div>
+
+  <div class="platforms">
+
+    <div class="card shopify">
+      <div class="card-header">
+        <span class="platform-name">Shopify</span>
+        <span class="badge">store</span>
+      </div>
+      <div class="metric-row">
+        <div class="metric">
+          <span class="metric-key">Revenue Today</span>
+          <span class="metric-val" id="sh-revenue"><span class="shimmer"></span></span>
+        </div>
+        <div class="metric">
+          <span class="metric-key">Orders Today</span>
+          <span class="metric-val" id="sh-orders"><span class="shimmer"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card amazon">
+      <div class="card-header">
+        <span class="platform-name">Amazon</span>
+        <span class="badge">affiliate</span>
+      </div>
+      <div class="metric-row">
+        <div class="metric">
+          <span class="metric-key">Revenue Today</span>
+          <span class="metric-val" id="am-revenue"><span class="shimmer"></span></span>
+        </div>
+        <div class="metric">
+          <span class="metric-key">Orders Today</span>
+          <span class="metric-val" id="am-orders"><span class="shimmer"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card clickbank">
+      <div class="card-header">
+        <span class="platform-name">ClickBank</span>
+        <span class="badge">affiliate</span>
+      </div>
+      <div class="metric-row">
+        <div class="metric">
+          <span class="metric-key">Revenue Today</span>
+          <span class="metric-val" id="cb-revenue"><span class="shimmer"></span></span>
+        </div>
+        <div class="metric">
+          <span class="metric-key">Sales Today</span>
+          <span class="metric-val" id="cb-sales"><span class="shimmer"></span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="actions">
+    <span class="last-refresh">last refresh: <span id="last-time">never</span></span>
+    <button class="refresh-btn" id="refresh-btn" onclick="fetchAll()">↻ refresh</button>
+  </div>
+
+</div>
+<script>
+  function tick() {
+    document.getElementById('clock').textContent =
+      new Date().toLocaleTimeString('en-US', { hour12: false });
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  function fmt(n) { return '$' + parseFloat(n).toFixed(2); }
+
+  async function fetchAll() {
+    const btn = document.getElementById('refresh-btn');
+    btn.disabled = true;
+    btn.textContent = '↻ loading...';
+    await Promise.allSettled([fetchShopify(), fetchAmazon(), fetchClickBank()]);
+    document.getElementById('last-time').textContent =
+      new Date().toLocaleTimeString('en-US', { hour12: false });
+    btn.disabled = false;
+    btn.textContent = '↻ refresh';
+  }
+
+  async function fetchShopify() {
+    try {
+      const r = await fetch('/api/shopify/today');
+      const d = await r.json();
+      const rev = fmt(d.revenue ?? 0);
+      const ord = d.orderCount ?? 0;
+      document.getElementById('sh-revenue').textContent = rev;
+      document.getElementById('sh-orders').textContent  = ord;
+      document.getElementById('s-total').textContent    = rev;
+      document.getElementById('s-orders').textContent   = ord + ' orders today';
+    } catch(e) {
+      ['sh-revenue','sh-orders'].forEach(id =>
+        document.getElementById(id).innerHTML = '<span class="error">unreachable</span>');
+    }
+  }
+
+  async function fetchAmazon() {
+    try {
+      const r = await fetch('/api/amazon/today');
+      const d = await r.json();
+      const rev = fmt(d.revenue ?? 0);
+      const ord = d.orderCount ?? 0;
+      document.getElementById('am-revenue').textContent = rev;
+      document.getElementById('am-orders').textContent  = ord;
+      document.getElementById('a-total').textContent    = rev;
+      document.getElementById('a-orders').textContent   = ord + ' orders today';
+    } catch(e) {
+      ['am-revenue','am-orders'].forEach(id =>
+        document.getElementById(id).innerHTML = '<span class="error">unreachable</span>');
+    }
+  }
+
+  async function fetchClickBank() {
+    try {
+      const r = await fetch('/api/clickbank/summary');
+      const d = await r.json();
+      const rev = fmt(d.revenue ?? 0);
+      const sal = d.salesCount ?? 0;
+      document.getElementById('cb-revenue').textContent = rev;
+      document.getElementById('cb-sales').textContent   = sal;
+      document.getElementById('c-total').textContent    = rev;
+      document.getElementById('c-sales').textContent    = sal + ' sales today';
+    } catch(e) {
+      ['cb-revenue','cb-sales'].forEach(id =>
+        document.getElementById(id).innerHTML = '<span class="error">unreachable</span>');
+    }
+  }
+
+  fetchAll();
+  setInterval(fetchAll, 60000);
+</script>
+</body>
+</html>
